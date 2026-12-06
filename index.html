@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#7d1018">
+<title>Thiệp cưới</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:wght@400;600;700&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- Hoa trang trí (tự vẽ bằng SVG) -->
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <radialGradient id="petal" cx="50%" cy="45%" r="60%">
+      <stop offset="0" stop-color="#d43a4c"/><stop offset=".6" stop-color="#9e1b2a"/><stop offset="1" stop-color="#5e0d17"/>
+    </radialGradient>
+    <linearGradient id="leaf" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7a9a63"/><stop offset="1" stop-color="#3f5e33"/>
+    </linearGradient>
+  </defs>
+  <symbol id="rose" viewBox="0 0 120 120">
+    <path d="M60 64c-30 4-52 22-56 44 18-6 36-18 56-44z" fill="url(#leaf)" opacity=".9"/>
+    <path d="M62 64c26-8 48 0 56 18-20 4-40-2-56-18z" fill="url(#leaf)" opacity=".8"/>
+    <g fill="url(#petal)">
+      <ellipse cx="60" cy="52" rx="34" ry="28"/>
+      <path d="M28 54c4-20 22-32 34-30-12 6-20 18-18 34z" opacity=".7" fill="#7a1220"/>
+      <path d="M92 54c-4-20-22-32-34-30 12 6 20 18 18 34z" opacity=".7" fill="#7a1220"/>
+    </g>
+    <path d="M44 50c2-12 16-18 26-12 8 5 6 18-4 20-8 2-12-6-6-10" fill="none" stroke="#5e0d17" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M36 60c6 10 22 14 36 8" fill="none" stroke="#5e0d17" stroke-width="2" opacity=".7"/>
+  </symbol>
+  <symbol id="spray" viewBox="0 0 200 110">
+    <use href="#rose" x="0" y="10" width="90" height="90"/>
+    <use href="#rose" x="70" y="0" width="70" height="70"/>
+    <use href="#rose" x="125" y="22" width="60" height="60"/>
+    <path d="M60 90c40 8 90 6 130-10" stroke="#4e6e3d" stroke-width="2" fill="none"/>
+    <ellipse cx="170" cy="78" rx="14" ry="5" fill="url(#leaf)" transform="rotate(-20 170 78)"/>
+    <ellipse cx="110" cy="96" rx="14" ry="5" fill="url(#leaf)" transform="rotate(10 110 96)"/>
+  </symbol>
+</svg>
+
+<main class="card">
+  <!-- BÌA: dải 3 ảnh + số ngày to -->
+  <header class="strip">
+    <div class="ph" id="h0"><b id="dd"></b></div>
+    <div class="ph" id="h1"><b id="mm"></b></div>
+    <div class="ph" id="h2"><b id="yy"></b></div>
+  </header>
+
+  <section class="std">
+    <svg class="flower tl"><use href="#spray"/></svg>
+    <svg class="flower tr"><use href="#spray"/></svg>
+    <div class="std-box">
+      <p class="script std-title">Save The Date</p>
+      <h1 class="script names"><span id="gName"></span><em>&amp;</em><span id="bName"></span></h1>
+      <div class="dateline"><span id="dow"></span><b id="dm"></b><span id="hm"></span></div>
+      <h2 class="script ev-title" id="ev0Title"></h2>
+      <p class="ev-addr" id="ev0Addr"></p>
+      <div class="icons">
+        <button class="ic" id="giftBtn" aria-label="Gửi quà">🎁</button>
+        <a class="ic" id="mapBtn" target="_blank" rel="noopener" aria-label="Bản đồ">📍</a>
+      </div>
+    </div>
+    <svg class="flower bl"><use href="#spray"/></svg>
+    <svg class="flower br"><use href="#spray"/></svg>
+  </section>
+
+  <!-- GIỚI THIỆU -->
+  <section class="intro">
+    <h2 class="head reveal">Giới Thiệu</h2>
+    <figure class="person reveal"><div class="ph" id="gPhoto"></div>
+      <figcaption><span class="script" id="gName2"></span><small id="gYear"></small></figcaption></figure>
+    <p class="bio reveal" id="gBio"></p>
+    <figure class="person reveal"><div class="ph" id="bPhoto"></div>
+      <figcaption><span class="script" id="bName2"></span><small id="bYear"></small></figcaption></figure>
+    <p class="bio reveal" id="bBio"></p>
+  </section>
+
+  <!-- ĐẾM NGƯỢC + SỰ KIỆN -->
+  <section class="red">
+    <p class="kicker reveal">Cùng đếm ngược thời gian</p>
+    <h2 class="serif-big reveal">SAVE THE DATE</h2>
+    <div class="countdown reveal">
+      <div><b id="cdD">00</b><span>Ngày</span></div>
+      <div><b id="cdH">00</b><span>Giờ</span></div>
+      <div><b id="cdM">00</b><span>Phút</span></div>
+      <div><b id="cdS">00</b><span>Giây</span></div>
+    </div>
+    <div id="events"></div>
+  </section>
+
+  <!-- CHUYỆN TÌNH -->
+  <section class="story-sec">
+    <h2 class="script story-head reveal">Love Story</h2>
+    <div id="story"></div>
+  </section>
+
+  <!-- ALBUM -->
+  <section class="album-sec">
+    <h2 class="head reveal">Album Ảnh</h2>
+    <div id="album" class="album"></div>
+  </section>
+
+  <!-- KẾT -->
+  <section class="closing">
+    <div class="ph" id="closePhoto"></div>
+    <div class="closing-text">
+      <h2 class="script">Thank you!</h2>
+      <p id="thanks"></p>
+      <div class="actions">
+        <button class="btn" id="giftBtn2">Gửi quà mừng</button>
+        <a class="btn ghost" id="rsvpBtn" target="_blank" rel="noopener">Xác nhận tham dự</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<dialog id="giftDlg">
+  <button class="x" aria-label="Đóng" onclick="this.closest('dialog').close()">×</button>
+  <h3 class="script">Hộp mừng cưới</h3>
+  <div id="gifts" class="gifts"></div>
+</dialog>
+<dialog id="lightbox" onclick="this.close()"><img alt=""></dialog>
+
+<button id="musicBtn" class="music" aria-label="Bật/tắt nhạc">♫</button>
+<audio id="bgm" loop></audio>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
