@@ -183,3 +183,6 @@ dialog { max-height: 88svh; overflow-y: auto; overscroll-behavior: contain; }
   .card { border-radius: 18px; }
   .music { top: 46px; }
 }
+
+/* Nút "Bạn sẽ đến tham dự chứ?" dưới thẻ sự kiện */
+.btn.rsvp { margin-top: 8px; padding: 12px 28px; font-size: 1rem; box-shadow: 0 6px 18px rgba(0,0,0,.25); }

@@ -94,7 +94,7 @@
   // Kết
   photo($("closePhoto"), W.closingPhoto);
   $("thanks").textContent = W.thanks;
-  if (W.rsvpLink) $("rsvpBtn").href = W.rsvpLink; else $("rsvpBtn").remove();
+  for (const id of ["rsvpBtn", "rsvpTop"]) { if (W.rsvpLink) $(id).href = W.rsvpLink; else $(id).remove(); }
 
   // Hộp quà
   $("gifts").innerHTML = W.gifts.map((g, i) => `<div class="gift">

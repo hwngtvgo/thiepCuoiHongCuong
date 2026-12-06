@@ -58,6 +58,6 @@ window.WEDDING = {
   thanks: "Cảm ơn bạn đã dành tình cảm cho chúng mình! Sự hiện diện của bạn chính là món quà ý nghĩa nhất, và chúng mình vô cùng trân quý khi được cùng bạn chia sẻ niềm hạnh phúc trong ngày trọng đại này.",
 
   // Link Google Form để khách xác nhận tham dự (để "" nếu không dùng)
-  rsvpLink: "",
+  rsvpLink: "https://forms.gle/8y4ijGUyDMBec1dZ8",
   music: "music/I Do.mp3", // để "" nếu không dùng nhạc
 };
