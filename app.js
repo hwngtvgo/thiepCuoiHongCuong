@@ -1,5 +1,8 @@
 (function () {
   const W = window.WEDDING;
+  // Thêm ?v=… vào link ảnh để khi thay ảnh (cùng tên file) khách thấy ảnh mới ngay
+  const IV = W.imageVersion ? "?v=" + encodeURIComponent(W.imageVersion) : "";
+  const u = (src) => (src && IV && !/^(https?:|data:)/.test(src) && !src.includes("?")) ? src + IV : src;
   const $ = (id) => document.getElementById(id);
   const DAYS = ["Chủ Nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"];
   const pad = (n) => String(n).padStart(2, "0");
@@ -9,6 +12,7 @@
   // Gắn ảnh nền; nếu file không tồn tại thì giữ khung màu thay thế
   function photo(el, src) {
     if (!el || !src) return;
+    src = u(src);
     const img = new Image();
     img.onload = () => { el.style.backgroundImage = `url("${src}")`; el.dataset.loaded = src; };
     img.src = src;
@@ -61,7 +65,7 @@
   // Sự kiện
   $("events").innerHTML = W.events.map((e, i) => {
     const d = new Date(e.time);
-    return `<article class="event reveal">
+    return `<article class="event">
       <div class="ph arch" id="evp${i}"></div>
       <h3>${esc(e.title).toUpperCase()}</h3>
       <p class="addr">${esc(e.place)} - ${esc(e.address)}</p>
@@ -74,7 +78,7 @@
   W.events.forEach((e, i) => photo($("evp" + i), e.photo));
 
   // Chuyện tình
-  $("story").innerHTML = W.story.map((s, i) => `<div class="st reveal">
+  $("story").innerHTML = W.story.map((s, i) => `<div class="st">
       <div class="ph" id="stp${i}"></div>
       <div><time>${esc(s.date)}</time><h4>${esc(s.title)}</h4><p>${esc(s.text)}</p></div></div>`).join("");
   W.story.forEach((s, i) => photo($("stp" + i), s.photo));
@@ -82,7 +86,7 @@
   // Album: ảnh có thật thì hiện đúng tỉ lệ, chưa có thì hiện khung
   const album = $("album"), lb = $("lightbox");
   const open = (src) => { lb.querySelector("img").src = src; lb.showModal(); };
-  W.album.forEach((src) => {
+  W.album.map(u).forEach((src) => {
     const box = document.createElement("div");
     box.className = "ph";
     album.appendChild(box);
@@ -116,7 +120,7 @@
       form.hidden = true; done.hidden = false;
     };
     try { const s = JSON.parse(localStorage.getItem(KEY)); if (s) showDone(s.name, s.attend); } catch (e) {}
-    $("rsvpAgain").onclick = () => { done.hidden = true; form.hidden = false; form.classList.add("show"); };
+    $("rsvpAgain").onclick = () => { done.hidden = true; form.hidden = false; };
 
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -213,10 +217,4 @@
     ui();
     timer = setTimeout(start, (A.startAfter ?? 2) * 1000);
   }
-
-  // Hiện dần khi cuộn
-  const io = new IntersectionObserver((es) => es.forEach((e) => {
-    if (e.isIntersecting) { e.target.classList.add("show"); io.unobserve(e.target); }
-  }), { threshold: 0.12 });
-  document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
 })();

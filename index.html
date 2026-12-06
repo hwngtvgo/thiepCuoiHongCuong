@@ -25,7 +25,17 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:wght@400;600;700&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<!-- Luôn lấy bản mới nhất (GitHub Pages cho trình duyệt giữ file cũ 10 phút) -->
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<script>
+  window.__v = Date.now().toString(36);
+  document.write('<link rel="stylesheet" href="style.css?v=' + __v + '">');
+  // Mở lại trang bằng nút Quay lại / chuyển app → tải lại cho chắc là bản mới
+  addEventListener("pageshow", function (e) { if (e.persisted) location.reload(); });
+</script>
+<noscript><link rel="stylesheet" href="style.css"></noscript>
 </head>
 <body>
 <!-- Hoa trang trí (tự vẽ bằng SVG) -->
@@ -87,20 +97,20 @@
 
   <!-- GIỚI THIỆU -->
   <section class="intro">
-    <h2 class="head reveal">Giới Thiệu</h2>
-    <figure class="person reveal"><div class="ph" id="gPhoto"></div>
+    <h2 class="head">Giới Thiệu</h2>
+    <figure class="person"><div class="ph" id="gPhoto"></div>
       <figcaption><span class="script" id="gName2"></span><small id="gYear"></small></figcaption></figure>
-    <p class="bio reveal" id="gBio"></p>
-    <figure class="person reveal"><div class="ph" id="bPhoto"></div>
+    <p class="bio" id="gBio"></p>
+    <figure class="person"><div class="ph" id="bPhoto"></div>
       <figcaption><span class="script" id="bName2"></span><small id="bYear"></small></figcaption></figure>
-    <p class="bio reveal" id="bBio"></p>
+    <p class="bio" id="bBio"></p>
   </section>
 
   <!-- ĐẾM NGƯỢC + SỰ KIỆN -->
   <section class="red">
-    <p class="kicker reveal">Cùng đếm ngược thời gian</p>
-    <h2 class="serif-big reveal">SAVE THE DATE</h2>
-    <div class="countdown reveal">
+    <p class="kicker">Cùng đếm ngược thời gian</p>
+    <h2 class="serif-big">SAVE THE DATE</h2>
+    <div class="countdown">
       <div><b id="cdD">00</b><span>Ngày</span></div>
       <div><b id="cdH">00</b><span>Giờ</span></div>
       <div><b id="cdM">00</b><span>Phút</span></div>
@@ -111,19 +121,19 @@
 
   <!-- CHUYỆN TÌNH -->
   <section class="story-sec">
-    <h2 class="script story-head reveal">Love Story</h2>
+    <h2 class="script story-head">Love Story</h2>
     <div id="story"></div>
   </section>
 
   <!-- ALBUM -->
   <section class="album-sec">
-    <h2 class="head reveal">Album Ảnh</h2>
+    <h2 class="head">Album Ảnh</h2>
     <div id="album" class="album"></div>
   </section>
 
   <!-- XÁC NHẬN THAM DỰ (gửi vào Google Biểu mẫu) -->
   <section class="rsvp-sec" id="rsvp">
-    <form class="rsvp-card reveal" id="rsvpForm" novalidate>
+    <form class="rsvp-card" id="rsvpForm" novalidate>
       <h2 class="script" id="rsvpTitle"></h2>
       <label class="fld"><span id="rsvpNameLabel"></span>
         <input name="name" autocomplete="name" required maxlength="100" placeholder="Nhập tên của bạn"></label>
@@ -165,7 +175,9 @@
 <button id="scrollBtn" class="music scroll-btn" aria-label="Bật/tắt tự lăn trang" aria-pressed="false">⇣</button>
 <audio id="bgm" loop></audio>
 
-<script src="config.js"></script>
-<script src="app.js"></script>
+<script>
+  document.write('<script src="config.js?v=' + __v + '"><\/script>');
+  document.write('<script src="app.js?v=' + __v + '"><\/script>');
+</script>
 </body>
 </html>

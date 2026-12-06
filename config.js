@@ -70,6 +70,10 @@ window.WEDDING = {
               display: ["Chắc chắn rồi, mình sẽ tham dự", "Xin lỗi nha, mình không tới được"] },
     wish:   { entry: "entry.399143880", label: "Gửi lời chúc" },
   },
+  // Đổi số này (vd 2, 3…) mỗi khi CHÉP ĐÈ ảnh cùng tên trong images/, để khách thấy ảnh mới ngay.
+  // Thêm ảnh tên mới thì không cần đổi.
+  imageVersion: 1,
+
   music: "music/I Do.mp3", // để "" nếu không dùng nhạc
 
   // Tự lăn xuống: bắt đầu sau khi mở thiệp, khách chạm/cuộn thì dừng,
