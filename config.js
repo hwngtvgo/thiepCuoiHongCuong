@@ -57,7 +57,22 @@ window.WEDDING = {
   closingPhoto: "images/bia.jpg",
   thanks: "Cảm ơn bạn đã dành tình cảm cho chúng mình! Sự hiện diện của bạn chính là món quà ý nghĩa nhất, và chúng mình vô cùng trân quý khi được cùng bạn chia sẻ niềm hạnh phúc trong ngày trọng đại này.",
 
-  // Link Google Form để khách xác nhận tham dự (để "" nếu không dùng)
-  rsvpLink: "https://forms.gle/8y4ijGUyDMBec1dZ8",
+  // Ô "Bạn sẽ đến chứ?" ngay trên thiệp, gửi thẳng vào Google Biểu mẫu.
+  // Nếu sửa câu hỏi / lựa chọn trong Google Form thì phải sửa y hệt ở đây
+  // (lựa chọn phải trùng từng chữ, kể cả lỗi chính tả), nếu không câu trả lời sẽ bị bỏ qua.
+  rsvp: {
+    formUrl: "https://docs.google.com/forms/d/e/1FAIpQLSfvhRywzBUGMxw8G3WM4YJbO2Sz1T5pFYKpHstSd0FZZsJhCg/formResponse",
+    title: "Bạn sẽ đến chứ?",
+    name:   { entry: "entry.1280900211", label: "Tên bạn nè?" },
+    attend: { entry: "entry.1778111637", label: "Bạn có tham dự lễ cưới của tụi mình không nè?",
+              options: ["Chắc chắn rồi. Tôi sẽ tham dư", "Xin lỗi bạn nha, mình không tới tham dự được"],
+              // Chữ hiện cho khách (giữ cùng thứ tự với options ở trên)
+              display: ["Chắc chắn rồi, mình sẽ tham dự", "Xin lỗi nha, mình không tới được"] },
+    wish:   { entry: "entry.399143880", label: "Gửi lời chúc" },
+  },
   music: "music/I Do.mp3", // để "" nếu không dùng nhạc
+
+  // Tự lăn xuống: bắt đầu sau khi mở thiệp, khách chạm/cuộn thì dừng,
+  // để yên vài giây thì lăn tiếp. Có nút ⇣ để bật/tắt.
+  autoScroll: { enabled: true, speed: 45, startAfter: 2, resumeAfter: 4 }, // speed: px/giây; thời gian: giây
 };

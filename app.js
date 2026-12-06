@@ -94,7 +94,51 @@
   // Kết
   photo($("closePhoto"), W.closingPhoto);
   $("thanks").textContent = W.thanks;
-  for (const id of ["rsvpBtn", "rsvpTop"]) { if (W.rsvpLink) $(id).href = W.rsvpLink; else $(id).remove(); }
+  setupRsvp();
+
+  // Xác nhận tham dự: gửi thẳng vào Google Biểu mẫu (no-cors, không đọc được phản hồi)
+  function setupRsvp() {
+    const R = W.rsvp;
+    if (!R || !R.formUrl) { $("rsvp").remove(); return; }
+    const form = $("rsvpForm"), done = $("rsvpDone"), err = $("rsvpErr"), btn = $("rsvpSubmit");
+    $("rsvpTitle").textContent = R.title;
+    $("rsvpNameLabel").textContent = R.name.label;
+    $("rsvpAttendLabel").textContent = R.attend.label;
+    $("rsvpWishLabel").textContent = R.wish.label;
+    $("rsvpOptions").innerHTML = R.attend.options.map((o, i) =>
+      `<label class="opt"><input type="radio" name="attend" value="${i}" required><span>${esc((R.attend.display || [])[i] || o)}</span></label>`).join("");
+
+    const KEY = "rsvp-sent";
+    const showDone = (name, i) => {
+      $("rsvpDoneText").textContent = i === 0
+        ? `${name} ơi, tụi mình rất vui được gặp bạn trong ngày trọng đại!`
+        : `${name} ơi, tiếc quá! Cảm ơn bạn đã báo cho tụi mình và gửi lời chúc nhé.`;
+      form.hidden = true; done.hidden = false;
+    };
+    try { const s = JSON.parse(localStorage.getItem(KEY)); if (s) showDone(s.name, s.attend); } catch (e) {}
+    $("rsvpAgain").onclick = () => { done.hidden = true; form.hidden = false; form.classList.add("show"); };
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const name = form.name.value.trim(), pick = form.querySelector("input[name=attend]:checked");
+      if (!name) { err.textContent = "Bạn nhập tên giúp tụi mình nhé."; form.name.focus(); return; }
+      if (!pick) { err.textContent = "Bạn chọn có tham dự hay không giúp tụi mình nhé."; return; }
+      err.textContent = ""; btn.disabled = true; btn.textContent = "Đang gửi…";
+      const i = +pick.value;
+      const body = new URLSearchParams();
+      body.append(R.name.entry, name);
+      body.append(R.attend.entry, R.attend.options[i]);
+      const wish = form.wish.value.trim();
+      if (wish) body.append(R.wish.entry, wish);
+      try {
+        await fetch(R.formUrl, { method: "POST", mode: "no-cors", body });
+        localStorage.setItem(KEY, JSON.stringify({ name, attend: i }));
+        form.reset(); showDone(name, i);
+      } catch (e2) {
+        err.textContent = "Gửi chưa được, bạn kiểm tra mạng rồi thử lại nhé.";
+      } finally { btn.disabled = false; btn.textContent = "Gửi xác nhận"; }
+    });
+  }
 
   // Hộp quà
   $("gifts").innerHTML = W.gifts.map((g, i) => `<div class="gift">
@@ -122,6 +166,53 @@
       if (e.target !== mb && bgm.paused) bgm.play().catch(() => {});
     });
   } else mb.remove();
+
+  setupAutoScroll();
+
+  // Tự lăn trang
+  function setupAutoScroll() {
+    const A = W.autoScroll, sb = $("scrollBtn");
+    if (!A || !A.enabled) { sb.remove(); return; }
+    const speed = A.speed || 45, resumeMs = (A.resumeAfter ?? 4) * 1000;
+    let on = true, running = false, last = 0, acc = 0, timer = null, raf = 0;
+    const atBottom = () => innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
+    const busy = () => document.querySelector("dialog[open]") ||
+      (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
+    const ui = () => { sb.classList.toggle("on", on && running); sb.setAttribute("aria-pressed", on); sb.classList.toggle("off", !on); };
+
+    function step(t) {
+      if (!running) return;
+      if (busy()) { pause(); return; }
+      const dt = last ? Math.min(t - last, 100) : 16; last = t;
+      acc += speed * dt / 1000;
+      const px = Math.floor(acc);
+      if (px >= 1) { acc -= px; window.scrollTo({ top: scrollY + px, behavior: "auto" }); }
+      if (atBottom()) { running = false; ui(); return; }
+      raf = requestAnimationFrame(step);
+    }
+    function start() {
+      clearTimeout(timer);
+      if (!on || running || atBottom() || busy()) return;
+      running = true; last = 0; acc = 0; ui(); raf = requestAnimationFrame(step);
+    }
+    function pause() {
+      running = false; cancelAnimationFrame(raf); ui();
+      clearTimeout(timer);
+      if (on) timer = setTimeout(start, resumeMs);
+    }
+    // Khách tự cuộn/chạm → dừng, để yên thì lăn tiếp
+    for (const ev of ["wheel", "touchstart", "mousedown", "keydown"]) {
+      addEventListener(ev, (e) => { if (e.target === sb) return; if (running || timer) pause(); }, { passive: true });
+    }
+    sb.onclick = (e) => {
+      e.stopPropagation();
+      on = !on;
+      if (on) { if (atBottom()) window.scrollTo({ top: 0, behavior: "auto" }); start(); }
+      else { running = false; cancelAnimationFrame(raf); clearTimeout(timer); timer = null; ui(); }
+    };
+    ui();
+    timer = setTimeout(start, (A.startAfter ?? 2) * 1000);
+  }
 
   // Hiện dần khi cuộn
   const io = new IntersectionObserver((es) => es.forEach((e) => {
