@@ -19,7 +19,9 @@
   }
 
   // ?ben=gai → thiệp nhà gái; ?ben=trai hoặc không ghi → thiệp nhà trai
-  const benGai = new URLSearchParams(location.search).get("ben") === "gai";
+  // Dự phòng: cũng nhận #gai / #nha-gai (phòng khi app nhắn tin cắt mất phần ?ben=gai)
+  const benGai = /^(gai|nha-?gai)$/i.test(new URLSearchParams(location.search).get("ben") || "") ||
+                 /^#(ben=)?(gai|nha-?gai)$/i.test(location.hash);
   if (benGai && W.brideEvents && W.brideEvents.length) W.events = W.brideEvents;
 
   const wd = new Date(W.events[0].time || W.weddingDate);
@@ -152,7 +154,18 @@
   W.gifts.forEach((g, i) => photo($("qr" + i), g.qr));
   $("gifts").addEventListener("click", (e) => {
     const b = e.target.closest("[data-copy]");
-    if (b) navigator.clipboard?.writeText(b.dataset.copy).then(() => { b.textContent = "Đã sao chép ✓"; });
+    if (!b) return;
+    const ok = () => { b.textContent = "Đã sao chép ✓"; };
+    const legacy = () => {   // dự phòng cho trình duyệt trong Zalo / Messenger
+      const t = document.createElement("textarea");
+      t.value = b.dataset.copy; t.setAttribute("readonly", ""); t.style.cssText = "position:fixed;opacity:0;top:0";
+      document.body.appendChild(t); t.select(); t.setSelectionRange(0, 99);
+      let done = false; try { done = document.execCommand("copy"); } catch (e2) {}
+      t.remove();
+      if (done) ok(); else prompt("Sao chép số tài khoản:", b.dataset.copy);
+    };
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(b.dataset.copy).then(ok, legacy);
+    else legacy();
   });
   const openGift = () => $("giftDlg").showModal();
   $("giftBtn").onclick = openGift;
