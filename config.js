@@ -61,14 +61,14 @@ window.WEDDING = {
   // Nếu sửa câu hỏi / lựa chọn trong Google Form thì phải sửa y hệt ở đây
   // (lựa chọn phải trùng từng chữ, kể cả lỗi chính tả), nếu không câu trả lời sẽ bị bỏ qua.
   rsvp: {
-    formUrl: "https://docs.google.com/forms/d/e/1FAIpQLSfvhRywzBUGMxw8G3WM4YJbO2Sz1T5pFYKpHstSd0FZZsJhCg/formResponse",
+    formUrl: "https://docs.google.com/forms/d/e/1FAIpQLSetKbI5Z_ZUiltMJS0jrv0NMfri3AxUSHZG2Ot4AZfeS90oZA/formResponse",
     title: "Bạn sẽ đến chứ?",
-    name:   { entry: "entry.1280900211", label: "Tên bạn nè?" },
-    attend: { entry: "entry.1778111637", label: "Bạn có tham dự lễ cưới của tụi mình không nè?",
-              options: ["Chắc chắn rồi. Tôi sẽ tham dư", "Xin lỗi bạn nha, mình không tới tham dự được"],
+    name:   { entry: "entry.1492914813", label: "Tên của bạn nè?" },
+    attend: { entry: "entry.1027224554", label: "Bạn sẽ tới tham dự chứ?",
+              options: ["Chắc chắn rồi, tôi sẽ tham gia", "Xin lỗi nhé, tôi không tham dự được"],
               // Chữ hiện cho khách (giữ cùng thứ tự với options ở trên)
               display: ["Chắc chắn rồi, mình sẽ tham dự", "Xin lỗi nha, mình không tới được"] },
-    wish:   { entry: "entry.399143880", label: "Gửi lời chúc" },
+    wish:   { entry: "entry.1033701790", label: "Lời chúc của bạn:" },
   },
   // Đổi số này (vd 2, 3…) mỗi khi CHÉP ĐÈ ảnh cùng tên trong images/, để khách thấy ảnh mới ngay.
   // Thêm ảnh tên mới thì không cần đổi.
