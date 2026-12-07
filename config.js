@@ -84,5 +84,5 @@ window.WEDDING = {
 
   // Tự lăn xuống: bắt đầu sau khi mở thiệp, khách chạm/cuộn thì dừng,
   // để yên vài giây thì lăn tiếp. Có nút ⇣ để bật/tắt.
-  autoScroll: { enabled: true, speed: 45, startAfter: 2, resumeAfter: 4 }, // speed: px/giây; thời gian: giây
+  autoScroll: { enabled: true, speed: 70, startAfter: 2, resumeAfter: 4 }, // speed: px/giây; thời gian: giây
 };
