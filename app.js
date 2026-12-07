@@ -199,7 +199,7 @@
     const A = W.autoScroll, sb = $("scrollBtn");
     if (!A || !A.enabled) { sb.remove(); return; }
     const speed = A.speed || 45, resumeMs = (A.resumeAfter ?? 4) * 1000;
-    let on = true, running = false, last = 0, acc = 0, timer = null, raf = 0;
+    let on = true, running = false, last = 0, pos = 0, timer = null, raf = 0;
     const atBottom = () => innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
     const busy = () => document.querySelector("dialog[open]") ||
       (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
@@ -209,16 +209,18 @@
       if (!running) return;
       if (busy()) { pause(); return; }
       const dt = last ? Math.min(t - last, 100) : 16; last = t;
-      acc += speed * dt / 1000;
-      const px = Math.floor(acc);
-      if (px >= 1) { acc -= px; window.scrollTo({ top: scrollY + px, behavior: "auto" }); }
+      // Giữ vị trí dạng số thực, làm tròn theo điểm ảnh thật của màn hình → lăn mượt, không giật 1px/2px
+      if (Math.abs(scrollY - pos) > 3) pos = scrollY;   // trang bị cuộn chỗ khác (vd bấm link) → bám theo
+      pos += speed * dt / 1000;
+      const dpr = window.devicePixelRatio || 1;
+      window.scrollTo(0, Math.round(pos * dpr) / dpr);
       if (atBottom()) { running = false; ui(); return; }
       raf = requestAnimationFrame(step);
     }
     function start() {
       clearTimeout(timer);
       if (!on || running || atBottom() || busy()) return;
-      running = true; last = 0; acc = 0; ui(); raf = requestAnimationFrame(step);
+      running = true; last = 0; pos = scrollY; ui(); raf = requestAnimationFrame(step);
     }
     function pause() {
       running = false; cancelAnimationFrame(raf); ui();
