@@ -7,8 +7,12 @@ Thiệp cưới online: một trang tĩnh (HTML/CSS/JS), không cần build.
 
 ## Link cho khách
 
-- Nhà trai: `/?ben=trai` (hoặc `/`)
-- Nhà gái: `/?ben=gai`
+- Nhà trai: `/`
+- Nhà gái: `/nhagai/`
+- Link cũ `/?ben=trai`, `/?ben=gai` vẫn dùng được.
+
+`nhagai/index.html` là bản chép của `index.html` (khác: đường dẫn `../` và dòng
+`window.__ROOT = "../"; window.__BEN = "gai";`). Sửa `index.html` thì nhớ sửa cả file này.
 
 ## Deploy
 

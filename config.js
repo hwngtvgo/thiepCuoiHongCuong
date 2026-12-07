@@ -74,6 +74,12 @@ window.WEDDING = {
   // Thêm ảnh tên mới thì không cần đổi.
   imageVersion: 1,
 
+  // Phong bì hiện lúc mới vào, khách chạm vào thì mở ra thiệp (để enabled: false nếu không cần)
+  envelope: { enabled: true, photo: "images/bia.jpg", greeting: "Trân trọng kính mời", hint: "Chạm để mở thiệp" },
+  // Cánh hoa rơi: rơi nhẹ ở phong bì, mở thiệp thì rơi nhiều hơn, rồi thưa dần trên thiệp.
+  // keepFalling: số giây còn rơi sau khi mở thiệp (0 = tắt luôn khi thiệp hiện ra)
+  petals: { enabled: true, keepFalling: 12 },
+
   music: "music/I Do.mp3", // để "" nếu không dùng nhạc
 
   // Tự lăn xuống: bắt đầu sau khi mở thiệp, khách chạm/cuộn thì dừng,

@@ -2,7 +2,10 @@
   const W = window.WEDDING;
   // Thêm ?v=… vào link ảnh để khi thay ảnh (cùng tên file) khách thấy ảnh mới ngay
   const IV = W.imageVersion ? "?v=" + encodeURIComponent(W.imageVersion) : "";
-  const u = (src) => (src && IV && !/^(https?:|data:)/.test(src) && !src.includes("?")) ? src + IV : src;
+  // Trang con (vd. nhagai/index.html) đặt window.__ROOT = "../" để tìm đúng ảnh / nhạc
+  const ROOT = window.__ROOT || "";
+  const abs = (src) => (src && ROOT && !/^([a-z]+:|\/)/i.test(src)) ? ROOT + src : src;
+  const u = (src) => { src = abs(src); return (src && IV && !/^(https?:|data:)/.test(src) && !src.includes("?")) ? src + IV : src; };
   const $ = (id) => document.getElementById(id);
   const DAYS = ["Chủ Nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"];
   const pad = (n) => String(n).padStart(2, "0");
@@ -18,13 +21,18 @@
     img.src = src;
   }
 
-  // ?ben=gai → thiệp nhà gái; ?ben=trai hoặc không ghi → thiệp nhà trai
+  // Link nhà gái: nhagai/ (trang đó đặt window.__BEN = "gai")
+  // ?ben=gai → thiệp nhà gái (link cũ, vẫn giữ); ?ben=trai hoặc không ghi → thiệp nhà trai
   // Dự phòng: cũng nhận #gai / #nha-gai (phòng khi app nhắn tin cắt mất phần ?ben=gai)
-  const benGai = /^(gai|nha-?gai)$/i.test(new URLSearchParams(location.search).get("ben") || "") ||
+  const benGai = window.__BEN === "gai" ||
+                 /^(gai|nha-?gai)$/i.test(new URLSearchParams(location.search).get("ben") || "") ||
                  /^#(ben=)?(gai|nha-?gai)$/i.test(location.hash);
   if (benGai && W.brideEvents && W.brideEvents.length) W.events = W.brideEvents;
 
   const wd = new Date(W.events[0].time || W.weddingDate);
+  const petals = setupPetals();
+  const opened = setupEnvelope();
+  opened.then(() => petals.afterOpen());
   document.documentElement.dataset.ben = benGai ? "gai" : "trai";
   document.title = `Thiệp cưới ${W.groom.name} & ${W.bride.name}`;
 
@@ -174,7 +182,7 @@
   // Nhạc nền: trình duyệt chỉ cho phát sau lần chạm đầu tiên
   const bgm = $("bgm"), mb = $("musicBtn");
   if (W.music) {
-    bgm.src = W.music;
+    bgm.src = abs(W.music);
     const sync = () => mb.classList.toggle("on", !bgm.paused);
     bgm.onplay = bgm.onpause = sync;
     mb.onclick = (e) => { e.stopPropagation(); bgm.paused ? bgm.play().catch(() => {}) : bgm.pause(); };
@@ -228,6 +236,86 @@
       else { running = false; cancelAnimationFrame(raf); clearTimeout(timer); timer = null; ui(); }
     };
     ui();
-    timer = setTimeout(start, (A.startAfter ?? 2) * 1000);
+    opened.then(() => { timer = setTimeout(start, (A.startAfter ?? 2) * 1000); });
+  }
+
+  // Cánh hoa rơi (chỉ trang trí, không chặn bấm)
+  function setupPetals() {
+    const P = W.petals, noop = { burst() {}, afterOpen() {} };
+    if (!P || !P.enabled || matchMedia("(prefers-reduced-motion: reduce)").matches) return noop;
+    const box = document.createElement("div");
+    box.className = "petals";
+    box.setAttribute("aria-hidden", "true");
+    document.body.appendChild(box);
+    const COLORS = ["#c8283a", "#9b1c26", "#e0566a", "#f2a3ae", "#b71c2e"];
+    const rnd = (a, b) => a + Math.random() * (b - a);
+    function drop(delay = 0) {
+      const p = document.createElement("i");
+      const dur = rnd(7, 12);
+      p.style.cssText = `left:${rnd(-5, 100)}%;--d:${dur}s;--dl:${delay}s;--sw:${rnd(20, 70) * (Math.random() < .5 ? -1 : 1)}px;` +
+        `--s:${rnd(.6, 1.15)};--r:${rnd(0, 360)}deg;--c:${COLORS[Math.floor(Math.random() * COLORS.length)]};--o:${rnd(.7, 1)}`;
+      box.appendChild(p);
+      setTimeout(() => p.remove(), (dur + delay) * 1000 + 200);
+    }
+    let timer = setInterval(() => drop(), 700);           // rơi nhẹ khi đang ở phong bì
+    for (let i = 0; i < 8; i++) drop(rnd(0, 3));
+    return {
+      burst() { for (let i = 0; i < 26; i++) drop(rnd(0, 1.2)); },
+      afterOpen() {
+        clearInterval(timer);
+        const keep = P.keepFalling ?? 12;
+        if (keep <= 0) return;
+        timer = setInterval(() => drop(), 1300);           // thưa dần trên thiệp
+        setTimeout(() => clearInterval(timer), keep * 1000);
+      },
+    };
+  }
+
+  // Phong bì lúc mới vào: chạm để mở → lá thư trồi lên → hiện thiệp
+  function setupEnvelope() {
+    const E = W.envelope, root = document.documentElement;
+    root.classList.remove("env-wait");
+    if (!E || !E.enabled) return Promise.resolve();
+    const t = new Date(W.events[0].time || W.weddingDate);
+    const el = document.createElement("div");
+    el.className = "env";
+    el.setAttribute("role", "button");
+    el.tabIndex = 0;
+    el.setAttribute("aria-label", E.hint || "Mở thiệp");
+    el.innerHTML = `<div class="env-box">
+        <p class="env-greet">${esc(E.greeting || "")}</p>
+        <div class="envelope">
+          <div class="env-back"></div>
+          <div class="env-letter">
+            <div class="ph env-photo"></div>
+            <p class="script env-names">${esc(W.groom.name)} <em>&amp;</em> ${esc(W.bride.name)}</p>
+            <p class="env-date">${pad(t.getDate())} · ${pad(t.getMonth() + 1)} · ${t.getFullYear()}</p>
+          </div>
+          <div class="env-front"></div>
+          <div class="env-flap"></div>
+          <span class="env-seal script">${esc(W.groom.name.trim().split(/\s+/).pop()[0])}&amp;${esc(W.bride.name.trim().split(/\s+/).pop()[0])}</span>
+        </div>
+        <p class="env-hint">${esc(E.hint || "")}</p>
+      </div>`;
+    document.body.appendChild(el);
+    photo(el.querySelector(".env-photo"), E.photo);
+    root.classList.add("env-on");
+    return new Promise((resolve) => {
+      const quick = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const openIt = () => {
+        if (el.classList.contains("open")) return;
+        el.classList.add("open");
+        petals.burst();
+        setTimeout(() => {
+          scrollTo(0, 0);
+          el.classList.add("gone");
+          root.classList.remove("env-on");
+          resolve();
+          setTimeout(() => el.remove(), 800);
+        }, quick ? 200 : 2300);
+      };
+      el.addEventListener("click", openIt);
+      el.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openIt(); } });
+    });
   }
 })();

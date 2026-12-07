@@ -210,3 +210,65 @@ dialog { max-height: 88svh; overflow-y: auto; overscroll-behavior: contain; }
 @keyframes bob { 50% { transform: translateY(4px); } }
 @media (min-width: 600px) { .scroll-btn { top: 96px; } }
 @media (prefers-reduced-motion: reduce) { .scroll-btn.on { animation: none; } }
+
+/* ---------- Phong bì lúc mới vào ---------- */
+html.env-wait .card { visibility: hidden; }
+html.env-on, html.env-on body { overflow: hidden; }
+html.env-on .music, html.env-on .scroll-btn { opacity: 0; pointer-events: none; }
+.env { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; cursor: pointer; overflow: hidden;
+  background: #f4ece6 radial-gradient(circle at 50% 35%, #fbf5f1, #efe0d8 70%); transition: opacity .7s ease, visibility .7s; -webkit-tap-highlight-color: transparent; }
+.env.gone { opacity: 0; visibility: hidden; }
+.env:focus-visible { outline: none; }
+.env-box { width: min(86vw, 360px); text-align: center; padding-top: 70px; }
+.env-greet { font-family: "Playfair Display", serif; letter-spacing: .25em; text-transform: uppercase; font-size: .78rem; color: var(--red-2); margin-bottom: 26px; transition: opacity .4s; }
+.env-hint { margin-top: 28px; font-style: italic; color: var(--muted); font-size: .95rem; animation: envPulse 1.8s ease-in-out infinite; transition: opacity .4s; }
+.env.open .env-greet, .env.open .env-hint { opacity: 0; }
+@keyframes envPulse { 50% { opacity: .45; } }
+
+.envelope { position: relative; width: 100%; aspect-ratio: 10 / 7; perspective: 1200px;
+  filter: drop-shadow(0 18px 30px rgba(90,10,16,.28)); animation: envFloat 3s ease-in-out infinite; }
+.env.open .envelope { animation: none; }
+@keyframes envFloat { 50% { transform: translateY(-6px); } }
+.env-back { position: absolute; inset: 0; background: var(--red-deep); border-radius: 6px; }
+.env-front { position: absolute; inset: 0; z-index: 3; border-radius: 0 0 6px 6px;
+  background: linear-gradient(160deg, var(--red-2), var(--red) 60%);
+  clip-path: polygon(0 0, 50% 52%, 100% 0, 100% 100%, 0 100%); }
+.env-front::after { content: ""; position: absolute; inset: 0; background:
+  linear-gradient(to top right, transparent 49.6%, rgba(0,0,0,.18) 50%, transparent 50.6%) left / 50% 100% no-repeat,
+  linear-gradient(to top left, transparent 49.6%, rgba(0,0,0,.18) 50%, transparent 50.6%) right / 50% 100% no-repeat; }
+.env-flap { position: absolute; inset: 0 0 auto; height: 62%; z-index: 4; transform-origin: top center;
+  background: linear-gradient(180deg, #a8222d, var(--red-2)); clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transition: transform .7s cubic-bezier(.4,0,.2,1), z-index 0s .35s; }
+.env.open .env-flap { transform: rotateX(180deg); z-index: 1; }
+.env-seal { position: absolute; left: 50%; top: 62%; z-index: 5; width: 58px; height: 58px; margin: -29px 0 0 -29px;
+  border-radius: 50%; display: grid; place-items: center; color: #fbe6c8; font-size: 1.25rem; line-height: 1;
+  background: radial-gradient(circle at 35% 30%, #d9a54a, #a8741f 60%, #7a5214);
+  box-shadow: 0 3px 8px rgba(0,0,0,.35), inset 0 0 0 3px rgba(255,255,255,.18); transition: opacity .3s, transform .3s; }
+.env.open .env-seal { opacity: 0; transform: scale(.6); }
+.env-letter { position: absolute; left: 6%; right: 6%; top: 6%; height: 90%; z-index: 2; background: #fffaf5; border-radius: 4px;
+  padding: 8px; display: flex; flex-direction: column; align-items: center; box-shadow: 0 2px 10px rgba(0,0,0,.15);
+  transition: transform 1s cubic-bezier(.3,.8,.3,1) .65s; }
+.env.open .env-letter { transform: translateY(-70%); }
+.env-photo { width: 100%; flex: 1; min-height: 0; border-radius: 3px; background-position: center 30%; }
+.env-names { color: var(--red); font-size: clamp(1.2rem, 6.2vw, 1.6rem); white-space: nowrap; line-height: 1.2; margin-top: 4px; }
+.env-names em { font-style: normal; font-size: .8em; }
+.env-date { font-family: "Playfair Display", serif; font-size: .75rem; letter-spacing: .2em; color: var(--muted); }
+@media (prefers-reduced-motion: reduce) { .envelope, .env-hint { animation: none; } }
+
+/* ---------- Cánh hoa rơi ---------- */
+.petals { position: fixed; inset: 0; z-index: 60; pointer-events: none; overflow: hidden; }
+.petals i { position: absolute; top: -40px; width: 14px; height: 18px; opacity: 0;
+  animation: petalFall var(--d) linear var(--dl) forwards; }
+.petals i::before { content: ""; position: absolute; inset: 0; border-radius: 150% 0 150% 0;
+  background: radial-gradient(circle at 30% 30%, rgba(255,255,255,.45), transparent 60%), var(--c);
+  transform: rotate(var(--r)) scale(var(--s)); animation: petalSpin calc(var(--d) / 3) ease-in-out var(--dl) infinite alternate; }
+@keyframes petalFall {
+  0%   { opacity: 0; transform: translate(0, 0); }
+  8%   { opacity: var(--o); }
+  25%  { transform: translate(var(--sw), 27vh); }
+  50%  { transform: translate(calc(var(--sw) * -.6), 55vh); }
+  75%  { transform: translate(var(--sw), 82vh); }
+  90%  { opacity: var(--o); }
+  100% { opacity: 0; transform: translate(calc(var(--sw) * -.3), 110vh); }
+}
+@keyframes petalSpin { from { transform: rotate(var(--r)) scale(var(--s)) rotateY(0); } to { transform: rotate(calc(var(--r) + 140deg)) scale(var(--s)) rotateY(65deg); } }
